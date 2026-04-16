@@ -2,7 +2,6 @@ import { createContext } from 'react';
 import useTasks from "../hooks/useTasks.js";
 import useIncompleteTaskScroll from "../hooks/useIncompleteTaskScroll.js";
 
-// eslint-disable-next-line react-refresh/only-export-components
 export const TasksContext = createContext({});
 
 export const TasksProvider = (props) => {
@@ -20,6 +19,8 @@ export const TasksProvider = (props) => {
     setSearchQuery,
     newTaskInputRef,
     addTask,
+    disappearingTaskId,
+    appearingTaskId,
   } = useTasks();
 
   const {
@@ -43,6 +44,8 @@ export const TasksProvider = (props) => {
         setSearchQuery,
         newTaskInputRef,
         addTask,
+        disappearingTaskId,
+        appearingTaskId,
       }}
     >
       {children}
