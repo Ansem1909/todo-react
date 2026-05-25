@@ -1,14 +1,16 @@
-import { useContext } from "react";
+import { useContext, memo } from "react";
 import Field from "@/shared/ui/Field";
-import { TasksContext } from "@/entities/todo";
+import { SearchContext } from "@/entities/todo";
 
-const SearchTaskForm = (props) => {
+const SearchTaskForm = memo((props) => {
+  SearchTaskForm.displayName = 'SearchTaskForm';
+
   const { styles } = props;
 
   const {
     searchQuery,
     setSearchQuery,
-  } = useContext(TasksContext);
+  } = useContext(SearchContext);
 
   return (
     <form
@@ -25,6 +27,6 @@ const SearchTaskForm = (props) => {
       />
     </form>
   )
-}
+})
 
 export default SearchTaskForm;

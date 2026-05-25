@@ -1,8 +1,66 @@
-import {createContext, useMemo} from 'react';
+import {createContext, useMemo, memo } from 'react';
 import useTasks from "./useTasks.js";
 import useIncompleteTaskScroll from "./useIncompleteTaskScroll.js";
 
-export const TasksContext = createContext({});
+export const TasksStateContext = createContext({});
+export const TasksActionsContext = createContext({});
+export const SearchContext = createContext({});
+export const TodoItemContext = createContext({});
+
+const TasksStateProvider = memo(({ tasks, children }) => {
+  const value = useMemo(() => ({ tasks }), [tasks]);
+
+  return (
+    <TasksStateContext.Provider value={value}>
+      {children}
+    </TasksStateContext.Provider>
+  );
+});
+
+const TasksActionsProvider = memo(({ deleteTask, deleteAllTasks, toggleTaskComplete, addTask, newTaskInputRef, children }) => {
+  const value = useMemo(() => ({
+    deleteTask,
+    deleteAllTasks,
+    toggleTaskComplete,
+    addTask,
+    newTaskInputRef,
+  }), [deleteTask, deleteAllTasks, toggleTaskComplete, addTask, newTaskInputRef]);
+
+  return (
+    <TasksActionsContext.Provider value={value}>
+      {children}
+    </TasksActionsContext.Provider>
+  );
+});
+
+const SearchProvider = memo(({ searchQuery, setSearchQuery, filteredTasks, children }) => {
+  const value = useMemo(() => ({
+    searchQuery,
+    setSearchQuery,
+    filteredTasks,
+  }), [searchQuery, setSearchQuery, filteredTasks]);
+
+  return (
+    <SearchContext.Provider value={value}>
+      {children}
+    </SearchContext.Provider>
+  );
+});
+
+const TodoItemProvider = memo(({ disappearingTaskId, appearingTaskId, firstIncompleteTaskId, firstIncompleteTaskRef, children }) => {
+  const value = useMemo(() => ({
+    disappearingTaskId,
+    appearingTaskId,
+    firstIncompleteTaskId,
+    firstIncompleteTaskRef,
+  }), [disappearingTaskId, appearingTaskId, firstIncompleteTaskId, firstIncompleteTaskRef]);
+
+  return (
+    <TodoItemContext.Provider value={value}>
+      {children}
+    </TodoItemContext.Provider>
+  );
+});
 
 export const TasksProvider = (props) => {
   const { children } = props;
@@ -22,43 +80,36 @@ export const TasksProvider = (props) => {
   } = useTasks();
 
   const {
-    firstIncompleteTaskRef,
     firstIncompleteTaskId,
+    firstIncompleteTaskRef,
   } = useIncompleteTaskScroll(tasks);
 
-  const value = useMemo(() => ({
-    tasks,
-    filteredTasks,
-    deleteTask,
-    deleteAllTasks,
-    toggleTaskComplete,
-    searchQuery,
-    setSearchQuery,
-    newTaskInputRef,
-    addTask,
-    disappearingTaskId,
-    appearingTaskId,
-    firstIncompleteTaskRef,
-    firstIncompleteTaskId,
-  }), [
-    tasks,
-    filteredTasks,
-    deleteTask,
-    deleteAllTasks,
-    toggleTaskComplete,
-    searchQuery,
-    setSearchQuery,
-    newTaskInputRef,
-    addTask,
-    disappearingTaskId,
-    appearingTaskId,
-    firstIncompleteTaskRef,
-    firstIncompleteTaskId
-  ])
+  const memoizedChildren = useMemo(() => children, [children]);
 
   return (
-    <TasksContext.Provider value={value}>
-      {children}
-    </TasksContext.Provider>
-  )
-}
+    <TasksActionsProvider
+      deleteTask={deleteTask}
+      deleteAllTasks={deleteAllTasks}
+      toggleTaskComplete={toggleTaskComplete}
+      addTask={addTask}
+      newTaskInputRef={newTaskInputRef}
+    >
+      <TasksStateProvider tasks={tasks}>
+        <SearchProvider
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          filteredTasks={filteredTasks}
+        >
+          <TodoItemProvider
+            disappearingTaskId={disappearingTaskId}
+            appearingTaskId={appearingTaskId}
+            firstIncompleteTaskId={firstIncompleteTaskId}
+            firstIncompleteTaskRef={firstIncompleteTaskRef}
+          >
+            {memoizedChildren}
+          </TodoItemProvider>
+        </SearchProvider>
+      </TasksStateProvider>
+    </TasksActionsProvider>
+  );
+};

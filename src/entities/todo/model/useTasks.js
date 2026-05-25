@@ -30,23 +30,24 @@ const taskReducer = (state, action) => {
 }
 
 const useTasks = () => {
-
   const [tasks, dispatch] = useReducer(taskReducer, []);
-
   const [searchQuery, setSearchQuery] = useState('');
   const [disappearingTaskId, setDisappearingTaskId] = useState(null);
   const [appearingTaskId, setAppearingTaskId] = useState(null);
 
   const newTaskInputRef = useRef(null);
 
+  const tasksRef = useRef(tasks);
+  tasksRef.current = tasks;
+
   const deleteAllTasks = useCallback(() => {
     const isConfirmed = confirm('Are you sure you want to delete all?');
 
     if (isConfirmed) {
-      tasksAPI.deleteAll(tasks)
+      tasksAPI.deleteAll(tasksRef.current)
         .then(() => dispatch({ type: 'DELETE_ALL' }));
     }
-  }, [tasks])
+  }, [])
 
   const deleteTask = useCallback((taskId) => {
     tasksAPI.delete(taskId)

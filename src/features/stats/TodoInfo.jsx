@@ -1,13 +1,18 @@
 import { memo, useContext, useMemo } from 'react';
-import { TasksContext } from "@/entities/todo";
+import { TasksStateContext, TasksActionsContext } from "@/entities/todo";
 
-const TodoInfo = (props) => {
+const TodoInfo = memo((props) => {
+  TodoInfo.displayName = 'TodoInfo';
+
   const { styles } = props;
 
   const {
     tasks,
+  } = useContext(TasksStateContext);
+
+  const {
     deleteAllTasks,
-  } = useContext(TasksContext);
+  } = useContext(TasksActionsContext);
 
   const total = tasks.length;
   const hasTasks = total > 0;
@@ -30,6 +35,6 @@ const TodoInfo = (props) => {
       )}
     </div>
   )
-}
+})
 
 export default memo(TodoInfo);

@@ -1,13 +1,17 @@
 import {memo, useContext} from 'react';
 import TodoItem from "../TodoItem/TodoItem.jsx";
-import { TasksContext } from "../../model/TasksContext.jsx";
+import {TasksStateContext, SearchContext} from "../../model/TasksContext.jsx";
 
 const TodoList = (props) => {
   const { styles } = props;
+
+  const {
+    filteredTasks,
+  } = useContext(SearchContext);
+
   const {
     tasks,
-    filteredTasks,
-  } = useContext(TasksContext);
+  } = useContext(TasksStateContext);
 
   const hasTasks = tasks.length > 0;
   const isEmptyFilteredTasks = filteredTasks?.length === 0;

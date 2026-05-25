@@ -1,5 +1,5 @@
 import { memo, useContext } from 'react';
-import { TasksContext } from "../../model/TasksContext.jsx";
+import { TasksActionsContext, SearchContext, TodoItemContext } from "../../model/TasksContext.jsx";
 import RouterLink from "@/shared/ui/RouterLink";
 import styles from "./TodoItem.module.scss"
 import {highlightCaseInsensitive} from "@/shared/utils/highlight.js";
@@ -13,14 +13,20 @@ const TodoItem = (props) => {
   } = props;
 
   const {
-    firstIncompleteTaskRef,
-    firstIncompleteTaskId,
     deleteTask,
     toggleTaskComplete,
+  } = useContext(TasksActionsContext);
+
+  const {
     disappearingTaskId,
     appearingTaskId,
+    firstIncompleteTaskId,
+    firstIncompleteTaskRef,
+  } = useContext(TodoItemContext);
+
+  const {
     searchQuery,
-  } = useContext(TasksContext);
+  } = useContext(SearchContext);
 
   const highlightedTitle = highlightCaseInsensitive(title, searchQuery);
 
@@ -47,7 +53,7 @@ const TodoItem = (props) => {
       >
         {title}
       </label>
-      <RouterLink to={`/tasks/${id}`} aria-label="Task detail page">
+      <RouterLink to={`tasks/${id}`} aria-label="Task detail page">
         <span dangerouslySetInnerHTML={{ __html: highlightedTitle }} />
       </RouterLink>
       <button

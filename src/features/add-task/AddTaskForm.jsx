@@ -1,9 +1,11 @@
-import { useContext, useState } from "react";
+import { useContext, useState, memo } from "react";
 import Field from "@/shared/ui/Field";
 import Button from "@/shared/ui/Button";
-import { TasksContext } from "@/entities/todo";
+import { TasksActionsContext } from "@/entities/todo";
 
-const AddTaskForm = (props) => {
+const AddTaskForm = memo((props) => {
+  AddTaskForm.displayName = 'AddTaskForm';
+
   const { styles } = props;
 
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -11,7 +13,7 @@ const AddTaskForm = (props) => {
   const  {
     addTask,
     newTaskInputRef,
-  } = useContext(TasksContext);
+  } = useContext(TasksActionsContext);
 
   const [error, setError] = useState('');
 
@@ -60,6 +62,6 @@ const AddTaskForm = (props) => {
       </Button>
     </form>
   )
-}
+})
 
 export default AddTaskForm;
